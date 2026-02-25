@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Inteligente</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f0f0; margin: 0; }
+        .calc { background: #c4baba; padding: 20px; border-radius: 15px; width: 300px; }
+        #display { width: 100%; height: 50px; font-size: 24px; text-align: right; margin-bottom: 10px; border: none; border-radius: 5px; padding: 10px; box-sizing: border-box; }
+        .botoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button { height: 50px; border-radius: 5px; border: none; font-size: 18px; cursor: pointer; font-weight: bold; }
+        .num { background: #eee; }
+        .op { background: #f39c12; color: white; }
+        .limpar { background: #e74c3c; color: rgb(255, 255, 255); grid-column: span 2; }
+        .igual { background: #27ae60; color: rgb(255, 255, 255); grid-column: span 2; }
+    </style>
+</head>
+<body>
+
+<div class="calc">
+    <input type="text" id="display" value="0" disabled>
+    <div class="botoes">
+        <button class="limpar" onclick="limpar()">C</button>
+        <button class="op" onclick="adicionar('%')">%</button>
+        <button class="op" onclick="adicionar('/')">/</button>
+        
+        <button class="num" onclick="adicionar('7')">7</button>
+        <button class="num" onclick="adicionar('8')">8</button>
+        <button class="num" onclick="adicionar('9')">9</button>
+        <button class="op" onclick="adicionar('*')">*</button>
+        
+        <button class="num" onclick="adicionar('4')">4</button>
+        <button class="num" onclick="adicionar('5')">5</button>
+        <button class="num" onclick="adicionar('6')">6</button>
+        <button class="op" onclick="adicionar('-')">-</button>
+        
+        <button class="num" onclick="adicionar('1')">1</button>
+        <button class="num" onclick="adicionar('2')">2</button>
+        <button class="num" onclick="adicionar('3')">3</button>
+        <button class="op" onclick="adicionar('+')">+</button>
+        
+        <button class="num" onclick="adicionar('0')">0</button>
+        <button class="num" onclick="adicionar('.')">.</button>
+        <button class="igual" onclick="calcular()">=</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+
+    function adicionar(char) {
+        if (display.value === "0" || display.value === "Erro") {
+            // Permite o sinal de menos no início para números negativos
+            if (char === '-') { display.value = char; return; }
+            if (['+', '*', '/', '%'].includes(char)) return;
+            display.value = char;
+        } else {
+            const ultimoChar = display.value.slice(-1);
+            const operadores = ['+', '-', '*', '/', '%', '.'];
+            if (operadores.includes(ultimoChar) && operadores.includes(char)) return;
+            display.value += char;
+        }
+    }
+
+    function limpar() { display.value = "0"; }
+
+    function calcular() {
+        try {
+            let expressao = display.value;
+
+            // NOVA LÓGICA DE PORCENTAGEM:
+            // Procura por padrões como "50+50%" e transforma em "50+(50*50/100)"
+            // Isso garante que 50 + 50% resulte em 75.
+            expressao = expressao.replace(/(\d+(?:\.\d+)?)\s*([-+*/])\s*(\d+(?:\.\d+)?)%/g, '($1 $2 ($1 * $3 / 100))');
+            
+            // Caso seja apenas "500 * 10%", transforma em "500 * (10/100)"
+            expressao = expressao.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+
+            let resultado = eval(expressao);
+            display.value = Number(resultado.toFixed(8)).toString();
+        } catch (e) {
+            display.value = "Erro";
+        }
+    }
+</script>
+
+</body>
+</html>
